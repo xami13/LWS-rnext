@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, serif;
+}
+
+@layer base {
+  :root {
+    --font-inter: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-instrument-serif: "Instrument Serif", ui-serif, serif;
+  }
+
+  * {
+    @apply border-[rgba(55,50,47,0.08)] outline-[rgba(55,50,47,0.50)];
+  }
+
+  body {
+    @apply bg-[#F7F5F3] text-[#37322F] antialiased;
+    font-family: var(--font-inter);
+  }
+}
+
+.backdrop-blur-custom {
+  backdrop-filter: blur(8.25px);
+}
