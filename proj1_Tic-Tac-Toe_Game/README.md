@@ -1,622 +1,248 @@
-# Tic-Tac-Toe in React — The Visual 5-Year-Old's Engineering Guide
+# Tic-Tac-Toe Game — React + Vite + Tailwind CSS v3 Engineering Guide
 
-Welcome! Imagine we are building a **magical LEGO Tic-Tac-Toe toy** that also has a **real Time Machine** built into it.
+![React 19](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite 8](https://img.shields.io/badge/Vite-8.4.0-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS v3](https://img.shields.io/badge/Tailwind_CSS-v3.4.19-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![Phase 1 Core](https://img.shields.io/badge/Phase_1_Core-Complete-2EA043?style=flat-square) ![Time Travel](https://img.shields.io/badge/Feature-Time_Travel-4B32C3?style=flat-square)
 
-This guide explains everything inside [`tic-tac-toe/`](./tic-tac-toe) using:
+> **Concise software-design guide and visual build walkthrough** for **Project 1 (Tic-Tac-Toe with Time-Travel History)** from *Learn with Sumit — Reactive Accelerator* (based on the official React tutorial).
 
-- **Professional Software Design** (real architecture, exact engineering terminology)
-- **ELI5 Simplicity** (explained clearly enough for a 5-year-old)
-- **The 80/20 Principle** (focus on the 20% of ideas that power 80% of React)
-- **The Feynman Technique** (simple analogy → exact technical term → diagram → common traps → say it back)
+Think of building a **snap-together LEGO Tic-Tac-Toe board** ([`tic-tac-toe/`](./tic-tac-toe)) equipped with a **Polaroid Time Machine**: every move photographs the board into an immutable album (`history`), letting players jump backward to any turn or branch into a new timeline.
 
-By the end, you will be able to open a completely blank `App.jsx` file and **rebuild the entire game from scratch by yourself**.
+This guide blends four lenses:
+- **Senior Software Design** — lifting state up, unidirectional data flow, immutability, pure helper isolation, and keyed reconciliation.
+- **Beginner Clarity (ELI5)** — one crisp analogy paired with the exact React term.
+- **The 80/20 Principle** — the vital 20% of React state mechanics powering 80%+ of interactive UI apps.
+- **The Feynman Technique** — analogy -> exact concept -> visual diagram -> real pitfall.
 
----
+## Workspace Layout at a Glance
 
-## 1. The 80/20 Cheat Sheet (The 5 Ideas That Power Everything)
+| Path | Purpose | Role |
+| --- | --- | --- |
+| [`./REQUIREMENTS.md`](./REQUIREMENTS.md) | Formal Phase 1 (`Must`) & Phase 2 (`Should`) functional, non-functional, and test specifications | Requirement baseline |
+| [`./tic-tac-toe/`](./tic-tac-toe) | Active **React 19 + Vite 8 + Tailwind CSS v3** application | Active project |
 
-You do **not** need to memorize 100 React rules to build this app. Just **5 core ideas** (the vital 20%) explain 80%+ of `tic-tac-toe`:
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [1. The 80/20 Cheat Sheet](#1-the-8020-cheat-sheet)
+- [2. How the App Boots and Project Structure](#2-how-the-app-boots-and-project-structure)
+- [3. Software Architecture and Design Decisions](#3-software-architecture-and-design-decisions)
+- [4. Concise Step-by-Step Build Walkthrough](#4-concise-step-by-step-build-walkthrough)
+- [5. Real Debugging Traps and Engineering Lessons](#5-real-debugging-traps-and-engineering-lessons)
+- [6. Verification and Requirements Scorecard](#6-verification-and-requirements-scorecard)
+
+## Quick Start
+
+```bash
+cd tic-tac-toe     # Enter the React app directory
+npm install        # Install dependencies
+npm run dev        # Start Vite dev server (http://localhost:5173)
+npm run lint       # Run ESLint static analysis
+npm run build      # Build optimized production bundle into dist/
+```
+
+> [!TIP]
+> Play 4–5 moves, click an earlier move in the right-hand history panel to rewind the board, then click a different empty square to watch **timeline branching** discard the abandoned future moves live.
+
+## 1. The 80/20 Cheat Sheet
+
+Just **5 core React concepts** explain 80%+ of [`tic-tac-toe/`](./tic-tac-toe):
 
 ```mermaid
 flowchart TD
     Root["React Tic-Tac-Toe App"]
-    C1["1. Components - Reusable LEGO bricks"]
+    C1["1. Functional Components - Reusable LEGO bricks"]
     C2["2. Props - Sticky notes passed DOWN"]
-    C3["3. State - The brain's memory via useState"]
+    C3["3. State (useState) - App memory in one place"]
     C4["4. Immutability - Photocopy before drawing"]
-    C5["5. Lifting State Up - One Boss Brain controls all"]
+    C5["5. Lifting State Up - One Boss Brain syncs all"]
 
     Root --> C1
     Root --> C2
     Root --> C3
     Root --> C4
     Root --> C5
-    C5 -->|"holds"| C3
-    C3 -->|"updates safely using"| C4
+    C5 -->|"owns"| C3
+    C3 -->|"updates safely via"| C4
     C5 -->|"sends data via"| C2
     C2 -->|"configures"| C1
 ```
 
-| # | 5-Year-Old Idea | Technically Correct Term | Where It Lives in Our App |
+| # | Beginner Analogy (ELI5) | Exact Technical Term | Where It Lives in `./tic-tac-toe/` |
 | --- | --- | --- | --- |
-| 1 | Reusable LEGO bricks | **Functional Components** | `Square`, `Board`, `Game` |
-| 2 | Sticky notes handed from parent to child | **Props (Properties)** | `{ value, onSquareClick }`, `{ xIsNext, squares, onPlay }` |
-| 3 | The app's active memory | **State (`useState` Hook)** | `history`, `xIsNext`, `currentMove` inside `Game` |
-| 4 | Take a photocopy before drawing an X | **Immutability & Shallow Copy** | `squares.slice()` and `[...history.slice(...), nextSquares]` |
-| 5 | Put all memory in one parent boss | **Lifting State Up & Unidirectional Data Flow** | `Game` owns state, sends data down to `Board` and `Square` |
+| **1** | Reusable LEGO bricks | **Functional Components** | `Square`, `Board`, `Game` in [`src/App.jsx`](./tic-tac-toe/src/App.jsx) |
+| **2** | Sticky notes handed parent -> child | **Props & ES6 Destructuring** | `{ value, onSquareClick }`, `{ xIsNext, squares, onPlay }` |
+| **3** | The game's active memory | **State (`useState` Hook)** | `history`, `xIsNext`, `currentMove` inside `Game` |
+| **4** | Photocopying a board before marking `X` | **Immutability & Shallow Copy** | `squares.slice()` and `[...history.slice(0, currentMove + 1), nextSquares]` |
+| **5** | One coach holding the master clipboard | **Lifting State Up & Unidirectional Data Flow** | `Game` owns state, sends snapshots down to `Board` & `Square` |
 
----
+## 2. How the App Boots and Project Structure
 
-## 2. What Happened Inside `tic-tac-toe/`? (Bootstrapping Pipeline)
-
-Before a single `X` or `O` appears on your screen, 5 files work together like a relay race. Here is the exact journey from **opening `localhost:5173`** to **seeing your Tic-Tac-Toe game**:
+### 2.1 Boot and Tailwind CSS v3 Compilation Pipeline
 
 ```mermaid
 flowchart LR
-    Browser["Browser loads localhost:5173"]
-    HTML["index.html - Empty stage with div id='root'"]
-    Vite["Vite Dev Server - Fast bundler & HMR"]
-    Main["src/main.jsx - Mounts React via createRoot"]
-    CSS["src/index.css - @tailwind base/components/utilities"]
-    PostCSS["postcss.config.js + tailwind.config.js"]
-    App["src/App.jsx - Exports Game component"]
-    Screen["Live Tic-Tac-Toe UI on Screen"]
+    Browser["Browser requests localhost:5173"]
+    HTML["index.html (div#root + /src/main.jsx)"]
+    Vite["Vite 8 Dev Server (@vitejs/plugin-react)"]
+    Main["src/main.jsx (createRoot + StrictMode mounts Game)"]
+    CSS["src/index.css (@tailwind base, components, utilities)"]
+    PostCSS["postcss.config.js + tailwind.config.js (Tailwind v3 + Autoprefixer)"]
+    App["src/App.jsx (Square, Board, calculateWinner, export default Game)"]
+    Screen["Live Tic-Tac-Toe UI + Move History Panel"]
 
     Browser --> HTML
-    HTML -->|"loads /src/main.jsx"| Vite
+    HTML -->|"loads module"| Vite
     Vite --> Main
-    Main -->|"imports styles"| CSS
-    CSS -->|"compiled by"| PostCSS
-    Main -->|"renders App inside StrictMode"| App
+    Main -->|"imports CSS"| CSS
+    CSS -->|"compiled via PostCSS"| PostCSS
+    Main -->|"renders Game"| App
     PostCSS --> Screen
     App --> Screen
 ```
 
-### The 80/20 File Map (Only the Files You Really Need to Know)
+### 2.2 Annotated File Map
 
-| File | 5-Year-Old Role | Technically Correct Role |
-| --- | --- | --- |
-| `index.html` | An empty picture frame | **HTML Entry Point** containing `<div id="root"></div>` and `<script type="module" src="/src/main.jsx">` |
-| `src/main.jsx` | The glue that sticks our app into the frame | **React Root Mount** calling `createRoot(document.getElementById('root')).render(...)` wrapped in `<StrictMode>` |
-| `src/index.css` | The crayon box | **Tailwind CSS v3 Directives** (`@tailwind base`, `@tailwind components`, `@tailwind utilities`) |
-| `tailwind.config.js` | Tells the crayon box which files to scan | **Tailwind Content Scanner** (`content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"]`) |
-| `postcss.config.js` | The translator turning Tailwind classes into browser CSS | **PostCSS Plugin Pipeline** running `tailwindcss` and `autoprefixer` |
-| `vite.config.js` | The super-fast engine refreshing your browser live | **Vite Build & Dev Config** using `@vitejs/plugin-react` |
-| `src/App.jsx` | **THE ENTIRE GAME!** | **Application Module** defining `Square`, `Board`, `calculateWinner`, and default export `Game` |
+```text
+tic-tac-toe/
+├── index.html                   # Entry HTML with <div id="root"> and /src/main.jsx script
+├── package.json                 # React 19.3.1, Vite 8.4.0, Tailwind CSS 3.4.19, PostCSS 8.5.34
+├── vite.config.js               # Registers @vitejs/plugin-react and serve-only devtools
+├── postcss.config.js            # Runs tailwindcss + autoprefixer PostCSS pipeline
+├── tailwind.config.js           # Scans ./index.html and ./src/**/*.{js,ts,jsx,tsx}
+├── eslint.config.js             # ESLint 10 flat config (js, react-hooks, react-refresh)
+├── public/                      # Vite default static icons (favicon.svg, icons.svg)
+└── src/
+    ├── main.jsx                 # Mounts <Game /> from ./App.jsx inside <StrictMode>
+    ├── index.css                # Tailwind v3 directives (@tailwind base/components/utilities)
+    ├── App.jsx                  # Complete Phase 1 game: Square, Board, calculateWinner, Game
+    ├── App.css                  # Unused Vite starter stylesheet (not imported)
+    └── assets/                  # Unused Vite starter assets (hero.png, react.svg, vite.svg)
+```
 
----
+## 3. Software Architecture and Design Decisions
 
-## 3. How the Whole Game Works (Visual Architecture)
+### 3.1 Component Hierarchy and Unidirectional Data Flow
 
-### 3.1 Component Hierarchy & Unidirectional Data Flow
-
-In React, **data flows DOWN** (parent → child via **props**) and **events travel UP** (child → parent via **callback functions**). Think of it as **sticky notes going down** and **walkie-talkies calling up**.
+Data flows **down** via props (solid arrows), while user interactions travel **up** via callback functions (dotted arrows):
 
 ```mermaid
 flowchart TD
-    Game["Game - Boss Brain (Owns history, xIsNext, currentMove)"]
-    Board["Board - 3x3 Grid & Status Banner"]
-    History["Move History - Ordered List (ol)"]
+    Game["Game - Stateful Root (Owns history, xIsNext, currentMove)"]
+    Board["Board - Controlled 3x3 Grid & Status Banner"]
+    History["Move History Panel (Ordered List ol)"]
+    Referee["calculateWinner(squares) - Pure Helper"]
 
     S0["Square 0"]
     S1["Square 1"]
     S2["Square 2"]
-    S3["Square 3 ... Square 8"]
+    SRest["Square 3 ... Square 8"]
 
     Game -->|"Props DOWN: xIsNext, currentSquares, onPlay"| Board
-    Game -->|"Maps history into keyed list buttons"| History
+    Game -->|"Maps history into keyed li buttons"| History
 
     Board -->|"Props DOWN: value, onSquareClick"| S0
     Board -->|"Props DOWN: value, onSquareClick"| S1
     Board -->|"Props DOWN: value, onSquareClick"| S2
-    Board -->|"Props DOWN: value, onSquareClick"| S3
+    Board -->|"Props DOWN: value, onSquareClick"| SRest
+    Board -.->|"calls"| Referee
 
-    S0 -.->|"Walkie-talkie UP: onSquareClick()"| Board
-    Board -.->|"Walkie-talkie UP: onPlay(nextSquares)"| Game
-    History -.->|"Walkie-talkie UP: jumpTo(move)"| Game
+    S0 -.->|"Callback UP: onSquareClick()"| Board
+    Board -.->|"Callback UP: onPlay(nextSquares)"| Game
+    History -.->|"Callback UP: jumpTo(move)"| Game
 ```
 
-### 3.2 What Happens in 1 Millisecond When You Click a Square?
+### 3.2 Five Key Design Decisions
 
-Follow the exact **event-to-re-render round-trip** when a player clicks square `#4` (the center box):
+1. **Lifting State Up to `Game`** — Keeping `history`, `currentMove`, and `xIsNext` in [`Game`](./tic-tac-toe/src/App.jsx#L93-L146) ensures the 3×3 board and the move-history panel always read from one synchronized source of truth (`currentSquares = history[currentMove]`).
+2. **Immutable Snapshots (`squares.slice()` + Spread)** — Every move clones the 9-cell array before writing `"X"` or `"O"`, and `handlePlay` clones `history.slice(0, currentMove + 1)` before appending `nextSquares`, keeping every historical snapshot intact for time travel.
+3. **Stateless Controlled `Square` + Guard Clause in `Board`** — [`Square`](./tic-tac-toe/src/App.jsx#L10-L19) owns zero state; [`Board`](./tic-tac-toe/src/App.jsx#L21-L69) centralizes the guard (`if (squares[i] || calculateWinner(squares)) return`) so occupied cells and won boards are immediately locked.
+4. **Pure Referee Function (`calculateWinner`)** — Keeping [`calculateWinner`](./tic-tac-toe/src/App.jsx#L73-L91) outside all components makes win detection deterministic, side-effect-free, and trivially unit-testable.
+5. **Keyed History List & Side-by-Side Flexbox Shell** — `history.map((squares, move) => ...)` assigns `key={move}` to every `<li>` for clean React reconciliation, while Tailwind Flexbox (`flex justify-center p-4` + `mr-16`) cleanly pairs `<Board />` beside `<ol>{moves}</ol>`.
 
-```mermaid
-sequenceDiagram
-    actor Player
-    participant Square as Square (Child)
-    participant Board as Board (Middle)
-    participant Referee as calculateWinner (Pure Fn)
-    participant Game as Game (Boss Brain)
-    participant React as React Reconciliation Engine
+## 4. Concise Step-by-Step Build Walkthrough
 
-    Player->>Square: Clicks button
-    Square->>Board: Calls onSquareClick() -> handleClick(4)
-    Board->>Referee: Checks calculateWinner(squares)
-    Referee-->>Board: Returns null (no winner yet)
-    Board->>Board: Copies squares via squares.slice()
-    Board->>Board: Sets nextSquares[4] = "X" (or "O")
-    Board->>Game: Calls onPlay(nextSquares)
-    Game->>Game: Slices history up to currentMove + 1 and appends nextSquares
-    Game->>React: Calls setHistory, setCurrentMove, setXIsNext
-    React->>Game: Re-renders Game with new state
-    Game->>Board: Passes updated currentSquares & flipped xIsNext
-    Board->>Square: Passes updated value="X"
-    Square-->>Player: Screen now shows "X" in the center!
-```
-
-### 3.3 Inside `handleClick(i)`: The Decision Tree
-
-Before drawing an `X` or `O`, `Board` acts like a polite bouncer at a doorway:
+*Milestones below are **inferred from the codebase** (git history added `proj1` in a single commit).*
 
 ```mermaid
 flowchart TD
-    Start["Player clicks Square i"]
-    Check1{"Is squares[i] already filled?"}
-    Check2{"Did calculateWinner(squares) already find a winner?"}
-    Stop["STOP - return early (ignore click)"]
-    Copy["Make shallow copy: const nextSquares = squares.slice()"]
-    Turn{"Is xIsNext true?"}
-    SetX["nextSquares[i] = 'X'"]
-    SetO["nextSquares[i] = 'O'"]
-    Send["Call onPlay(nextSquares) to notify Game"]
-
-    Start --> Check1
-    Check1 -->|"Yes"| Stop
-    Check1 -->|"No"| Check2
-    Check2 -->|"Yes"| Stop
-    Check2 -->|"No"| Copy
-    Copy --> Turn
-    Turn -->|"Yes"| SetX
-    Turn -->|"No"| SetO
-    SetX --> Send
-    SetO --> Send
-```
-
-### 3.4 Inside `calculateWinner(squares)`: The Referee
-
-Our 3×3 board is really a **1-dimensional JavaScript array** with index numbers `0` through `8`:
-
-```text
- 0 | 1 | 2
----+---+---
- 3 | 4 | 5
----+---+---
- 6 | 7 | 8
-```
-
-There are **only 8 possible ways to win** (3 horizontal rows, 3 vertical columns, 2 diagonals). `calculateWinner` is a **pure function** (same input always gives the same output, zero side effects) that checks those 8 triples one by one:
-
-```mermaid
-flowchart TD
-    Input["Input: squares array (length 9)"]
-    Lines["8 Winning Lines: [0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]"]
-    Loop["Loop i from 0 to 7: Destructure const [a, b, c] = lines[i]"]
-    Test{"Is squares[a] non-null AND squares[a] === squares[b] AND squares[a] === squares[c]?"}
-    Win["Return squares[a] ('X' or 'O')"]
-    Next{"More lines left?"}
-    None["Return null (no winner yet)"]
-
-    Input --> Lines
-    Lines --> Loop
-    Loop --> Test
-    Test -->|"Yes!"| Win
-    Test -->|"No"| Next
-    Next -->|"Yes"| Loop
-    Next -->|"No"| None
-```
-
-### 3.5 The Time-Travel Photo Album (`history`, `currentMove`, and Branching)
-
-Why is `history` an **array of arrays** (`[ [null,...], ['X',...], ['X','O',...] ]`)?
-Imagine a **photo album** where every move takes a brand-new polaroid photo of the entire board and adds a new page!
-
-- `history` = the **photo album** (every past board snapshot)
-- `currentMove` = your **bookmark** (which page you are looking at right now)
-- `currentSquares = history[currentMove]` = the **photo on the bookmarked page** (**derived value**)
-
-```mermaid
-flowchart LR
-    P0["Page 0: Empty Board"]
-    P1["Page 1: X at 0"]
-    P2["Page 2: O at 4"]
-    P3["Page 3: X at 3 (Old Future)"]
-
-    BM["currentMove = 1 (Bookmark jumps back to Page 1)"]
-    Slice["history.slice(0, currentMove + 1) keeps Page 0 and Page 1"]
-    NewP2["New Page 2: O at 8 (New Timeline!)"]
-
-    P0 --> P1 --> P2 --> P3
-    BM -.->|"jumpTo(1)"| P1
-    P1 -->|"Player clicks square 8"| Slice
-    Slice --> NewP2
-```
-
-When you jump back to Page 1 (`jumpTo(1)`) and play a different move:
-
-1. `history.slice(0, currentMove + 1)` keeps only Pages `0..1` and throws away the old Pages `2..3`.
-2. `[...keptPages, nextSquares]` tapes the brand-new photo onto the end as the new Page 2!
-3. `setCurrentMove(nextHistory.length - 1)` moves your bookmark to the new last page.
-
-### 3.6 Full Game Lifecycle (State Machine)
-
-```mermaid
-stateDiagram-v2
-    [*] --> GameStart: App mounts (currentMove = 0, xIsNext = true)
-    GameStart --> TurnO: X clicks empty square
-    TurnO --> TurnX: O clicks empty square
-    TurnX --> TurnO: X clicks empty square
-    TurnX --> WinnerDeclared: X completes a winning line
-    TurnO --> WinnerDeclared: O completes a winning line
-
-    TurnX --> TimeTravel: Click any history button
-    TurnO --> TimeTravel: Click any history button
-    WinnerDeclared --> TimeTravel: Click earlier history button
-
-    TimeTravel --> TurnX: jumpTo(even move) -> xIsNext = true
-    TimeTravel --> TurnO: jumpTo(odd move) -> xIsNext = false
-    TimeTravel --> GameStart: jumpTo(0)
-```
-
----
-
-## 4. The Feynman Corner: 5 Concepts You Must Truly Own
-
-### Concept 1: Props & Object Destructuring
-
-- **5-Year-Old Version:** When Mom hands you a lunchbox with two stickers inside (`value` and `onSquareClick`), you have to **open the box** `{ value, onSquareClick }` to grab what's inside.
-- **Technical Term:** **Props (Properties)** are passed to a React component as a **single JavaScript object** (the first parameter). We use **ES6 Object Destructuring** (`function Square({ value, onSquareClick })`) to unpack its keys.
-- **Watch Out!** Writing `function Square(value, onSquareClick)` *without* `{ }` makes `value` equal to the entire `{ value, onSquareClick }` object, crashing React with: `Objects are not valid as a React child`.
-- **Say It Back:** *"A React component always gets ONE `props` box, so I always put `{ }` around my prop names to unpack it."*
-
-### Concept 2: Lifting State Up & Minimal Derived State
-
-- **5-Year-Old Version:** If 9 kids each keep their own secret score, nobody knows who won. Instead, one Coach (`Game`) holds the clipboard, and everyone asks the Coach what to show.
-- **Technical Term:** **Lifting State Up** moves shared **state** (`history`, `currentMove`, `xIsNext`) to the closest common ancestor (`Game`). Values computable from state—like `currentSquares = history[currentMove]` and `winner = calculateWinner(squares)`—are **Derived Values**, not extra `useState` calls.
-- **Watch Out!** `history` must start as `[Array(9).fill(null)]` (an array containing one 9-cell board), **not** `Array(9).fill(null)`. Missing the outer `[ ]` makes `history[0]` equal to `null` instead of an array!
-- **Say It Back:** *"Shared memory lives in the highest parent (`Game`) so the board and history list never disagree."*
-
-### Concept 3: Immutability & Shallow Copy (`squares.slice()`)
-
-- **5-Year-Old Version:** Never draw directly on yesterday's photograph—make a photocopy first, draw on the copy, and put the copy on the next page.
-- **Technical Term:** **Immutability** means never mutating existing React state in place (never do `squares[i] = "X"`). Calling `squares.slice()` creates a **shallow copy** with a new array reference, which lets React detect changes reliably and preserves past snapshots for Time Travel.
-- **Watch Out!** Direct mutation (`squares[i] = "X"`) silently corrupts old pages inside `history` and can prevent React from re-rendering.
-- **Say It Back:** *"Always copy arrays with `.slice()` or `[...arr]` before changing them so React re-renders and past history stays untouched."*
-
-### Concept 4: Event Callbacks & Closures (`() => handleClick(0)`)
-
-- **5-Year-Old Version:** Telling a dog *"sit when I whistle"* is different from shouting *"SIT RIGHT NOW!"* The arrow `() =>` means *"wait until clicked."*
-- **Technical Term:** Passing `onSquareClick={() => handleClick(0)}` passes a **callback function (closure)** that captures index `0` and waits for a click event.
-- **Watch Out!** Writing `onSquareClick={handleClick(0)}` invokes `handleClick(0)` **immediately during render**, triggering an infinite re-render loop! Same for `onClick={() => jumpTo(move)}` in the history list—forgetting `onClick` makes the button do nothing, and forgetting `() =>` runs it during render.
-- **Say It Back:** *"Whenever my click handler needs an argument like `0` or `move`, wrap it in `() => myFunc(arg)` so it waits for the click."*
-
-### Concept 5: List Rendering, Reconciliation & the `key` Prop
-
-- **5-Year-Old Version:** Every history button wears a unique name tag (`key={move}`) so React knows who is who when the list grows or shrinks.
-- **Technical Term:** `history.map((squares, move) => ...)` transforms state data into an array of React elements. React's **Reconciliation** algorithm uses the **`key` prop** (`<li key={move}>`) to track item identity across renders.
-- **Watch Out!** Remember to close `.map((squares, move) => { ... });` with **both `}` and `)`**, and use `$` (not `&`) inside template literals: `` `Go to the move #${move}` ``.
-- **Say It Back:** *"When rendering a list with `.map()`, give every top-level `<li>` a unique `key`."*
-
----
-
-## 5. Recreate `src/App.jsx` From Scratch — The 5-Year-Old LEGO Blueprint
-
-Imagine `src/App.jsx` is completely empty. Let's snap it together in **6 tiny LEGO stages**—one piece at a time!
-
-```mermaid
-flowchart TD
-    S1["Stage 1: Build 1 LEGO Brick - Square()"]
-    S2["Stage 2: Snap 9 Bricks into 3x3 Grid - Board() JSX"]
-    S3["Stage 3: Teach Board to Handle Clicks - handleClick(i) + status"]
-    S4["Stage 4: Build the Referee - calculateWinner(squares)"]
-    S5["Stage 5: Build the Boss Brain - Game() + history + handlePlay()"]
-    S6["Stage 6: Build the Time Machine - jumpTo(move) + history.map()"]
+    S1["Step 1: Scaffold React 19 + Vite 8 app in tic-tac-toe/"]
+    S2["Step 2: Configure Tailwind CSS v3 (tailwind.config.js + postcss.config.js + @tailwind directives)"]
+    S3["Step 3: Build stateless Square({ value, onSquareClick }) & 3x3 Board JSX"]
+    S4["Step 4: Add Board status banner, handleClick(i) guard & pure calculateWinner(squares)"]
+    S5["Step 5: Lift state to Game() (history, xIsNext, currentMove, handlePlay)"]
+    S6["Step 6: Add Time Travel (jumpTo, history.map), Tailwind layout & mount Game in main.jsx"]
 
     S1 --> S2 --> S3 --> S4 --> S5 --> S6
 ```
 
----
+- **Step 1 — Scaffold:** Created the Vite + React 19 app inside [`tic-tac-toe/`](./tic-tac-toe) with [`vite.config.js`](./tic-tac-toe/vite.config.js) (`@vitejs/plugin-react`) and [`eslint.config.js`](./tic-tac-toe/eslint.config.js).
+- **Step 2 — Tailwind CSS v3 Pipeline:** Installed `tailwindcss` (`^3.4.19`), `postcss`, and `autoprefixer`; wired [`postcss.config.js`](./tic-tac-toe/postcss.config.js), content globs in [`tailwind.config.js`](./tic-tac-toe/tailwind.config.js), and the 3 `@tailwind` directives in [`src/index.css`](./tic-tac-toe/src/index.css).
+- **Step 3 — Presentational Building Blocks:** Built [`Square`](./tic-tac-toe/src/App.jsx#L10-L19) (`h-12 w-12` button rendering `{value}`) and composed 9 `<Square />` instances across 3 `flex` rows inside [`Board`](./tic-tac-toe/src/App.jsx#L46-L68) wrapped in a JSX Fragment (`<>...</>`).
+- **Step 4 — Game Rules & Referee:** Added the derived `status` banner (`Winner: ...` vs. `Next player: ...`), `handleClick(i)` with its early-return guard + `squares.slice()` copy, and the standalone 8-line [`calculateWinner`](./tic-tac-toe/src/App.jsx#L73-L91) helper.
+- **Step 5 — Lifting State Up:** Created default-exported [`Game`](./tic-tac-toe/src/App.jsx#L93-L106) holding `history` (`[Array(9).fill(null)]`), `xIsNext` (`true`), and `currentMove` (`0`), deriving `currentSquares = history[currentMove]` and implementing `handlePlay(nextSquares)` with `history.slice(0, currentMove + 1)` branching.
+- **Step 6 — Time Travel, Styling & Mount:** Implemented `jumpTo(move)` (`setXIsNext(move % 2 === 0)`), mapped `history` into keyed dark-pill `<button>` list items, styled the side-by-side Flexbox layout, and mounted `<Game />` in [`src/main.jsx`](./tic-tac-toe/src/main.jsx).
 
-### Stage 1: Import `useState` & Build One LEGO Brick (`Square`)
-
-**What we are building:** A single square button that displays whatever `value` (`"X"`, `"O"`, or `null`) it is handed, and calls `onSquareClick` when tapped.
-
-```jsx
-import { useState } from "react";
-
-function Square({ value, onSquareClick }) {
-  return (
-    <button
-      onClick={onSquareClick}
-      className="bg-white border border-gray-400 h-12 w-12 m-1 leading-9 text-lg"
-    >
-      {value}
-    </button>
-  );
-}
-```
-
-**Why every line exists:**
-
-- `import { useState } from "react";` — brings in React's **state Hook** (we will use it in Stage 5).
-- `{ value, onSquareClick }` — **destructuring** the two props from the parent (`Board`).
-- `onClick={onSquareClick}` — tells the browser button: *"when clicked, press our walkie-talkie button!"*
-- Tailwind classes:
-  - `bg-white border border-gray-400` → white square with a visible gray border
-  - `h-12 w-12 m-1` → `48px × 48px` square (`12 × 4px`) with `4px` margin
-  - `leading-9 text-lg` → `36px` line height (`9 × 4px`) and larger text so `X`/`O` sits neatly centered
-
----
-
-### Stage 2: Build the 3×3 Grid Layout (`Board` JSX)
-
-**What we are building:** A `Board` component that receives `{ xIsNext, squares, onPlay }` and draws 3 rows of 3 `<Square />` bricks.
-
-```jsx
-function Board({ xIsNext, squares, onPlay }) {
-  // Stage 3 logic will go right here!
-
-  return (
-    <>
-      <div>{status}</div>
-
-      <div className="flex">
-        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
-      </div>
-
-      <div className="flex">
-        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-      </div>
-
-      <div className="flex">
-        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
-      </div>
-    </>
-  );
-}
-```
-
-**Why every line exists:**
-
-- `<> ... </>` — a **JSX Fragment** that groups sibling elements without adding an extra `<div>` to the DOM.
-- `<div className="flex">` — Flexbox lays 3 `<Square />` bricks side by side in one horizontal row.
-- `value={squares[0]}` — reads slot `0` from the 9-slot `squares` array.
-- `onSquareClick={() => handleClick(0)}` — arrow function **closure** that waits until Square `0` is clicked before calling `handleClick(0)`.
-
----
-
-### Stage 3: Add `status` Banner & `handleClick(i)` Inside `Board`
-
-**What we are building:** Put this right above `return (` inside `Board`:
-
-```jsx
-  const winner = calculateWinner(squares);
-  let status;
-
-  if (winner) {
-    status = `Winner: ${winner}`;
-  } else {
-    status = "Next player: " + (xIsNext ? "X" : "O");
-  }
-
-  function handleClick(i) {
-    if (squares[i] || calculateWinner(squares)) {
-      return;
-    }
-    const nextSquares = squares.slice();
-    if (xIsNext) {
-      nextSquares[i] = "X";
-    } else {
-      nextSquares[i] = "O";
-    }
-    onPlay(nextSquares);
-  }
-```
-
-**Why every line exists:**
-
-- `const winner = calculateWinner(squares);` — asks our Referee if anyone won yet (**derived value**).
-- `if (squares[i] || calculateWinner(squares)) return;` — **guard clause**: ignore clicks on already-taken squares or after someone has won.
-- `const nextSquares = squares.slice();` — **immutable shallow copy** of the board array.
-- `nextSquares[i] = "X"` / `"O"` — writes the active player's mark onto the *copy*.
-- `onPlay(nextSquares);` — hands the finished photocopy up to `Game` (watch the capital **`P`** in `onPlay`!).
-
----
-
-### Stage 4: Build the Referee (`calculateWinner`)
-
-**What we are building:** A standalone **pure function** outside all components that checks the 8 possible 3-in-a-row combinations:
-
-```jsx
-function calculateWinner(squares) {
-  const lines = [
-    [0, 1, 2], // Top row
-    [3, 4, 5], // Middle row
-    [6, 7, 8], // Bottom row
-    [0, 3, 6], // Left column
-    [1, 4, 7], // Middle column
-    [2, 5, 8], // Right column
-    [0, 4, 8], // Main diagonal
-    [2, 4, 6], // Anti-diagonal
-  ];
-  for (let i = 0; i < lines.length; i++) {
-    const [a, b, c] = lines[i];
-    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
-      return squares[a];
-    }
-  }
-  return null;
-}
-```
-
-**Why `squares[a] &&` is required at the start:**
-
-- If three empty squares are all `null`, then `null === null && null === null` would be `true`!
-- Checking `squares[a] && ...` first guarantees slot `a` is truthy (`"X"` or `"O"`, never `null`) before comparing it to `b` and `c`.
-
----
-
-### Stage 5: Build the Boss Brain (`Game` + State + `handlePlay`)
-
-**What we are building:** The root `export default function Game()` component that holds our 3 pieces of **state** and manages new moves + timeline branching:
-
-```jsx
-export default function Game() {
-  const [history, setHistory] = useState([Array(9).fill(null)]);
-  const [xIsNext, setXIsNext] = useState(true);
-  const [currentMove, setCurrentMove] = useState(0);
-
-  const currentSquares = history[currentMove];
-
-  function handlePlay(nextSquares) {
-    setXIsNext(!xIsNext);
-    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
-    setHistory(nextHistory);
-    setCurrentMove(nextHistory.length - 1);
-  }
-
-  // Stage 6 (jumpTo, moves, and return JSX) goes right here!
-}
-```
-
-**Why every line exists:**
-
-- `useState([Array(9).fill(null)])` — starts the photo album with **Page 0** containing 9 `null`s. Notice the **outer `[ ]`**!
-- `currentMove` — tracks which page of `history` is currently open (starts at `0`).
-- `const currentSquares = history[currentMove];` — grabs the board snapshot for that page.
-- `history.slice(0, currentMove + 1)` — if you time-traveled backwards, this cleanly trims off the abandoned future before appending `nextSquares` (remember `.slice(start, end)` stops *before* `end`, so `+ 1` includes `currentMove`).
-- `setCurrentMove(nextHistory.length - 1)` — moves the bookmark to the newly added last page.
-
----
-
-### Stage 6: Add the Time Machine & Layout Styling (`jumpTo` + `history.map` + JSX)
-
-**What we are building:** Finish `Game` by adding `jumpTo(move)`, turning every page in `history` into a styled clickable button, and placing `<Board />` side by side with `<ol>{moves}</ol>`:
-
-```jsx
-  function jumpTo(move) {
-    setCurrentMove(move);
-    setXIsNext(move % 2 === 0);
-  }
-
-  const moves = history.map((squares, move) => {
-    let description;
-    if (move > 0) {
-      description = `Go to the move #${move}`;
-    } else {
-      description = `Go to start the game`;
-    }
-    return (
-      <li
-        key={move}
-        className="bg-gray-700 text-white mb-1 p-1 rounded-sm"
-      >
-        <button onClick={() => jumpTo(move)}>{description}</button>
-      </li>
-    );
-  });
-
-  return (
-    <div className="flex justify-center p-4">
-      <div className="mr-16">
-        <Board
-          xIsNext={xIsNext}
-          squares={currentSquares}
-          onPlay={handlePlay}
-        />
-      </div>
-
-      <div>
-        <ol className="border border-gray-400 p-1 text-lg">
-          {moves}
-        </ol>
-      </div>
-    </div>
-  );
-```
+## 5. Real Debugging Traps and Engineering Lessons
 
 ```mermaid
-flowchart LR
-    Outer["Outer Container: flex justify-center p-4 (Centered Row + 16px Padding)"]
-    Left["Left Wrapper: mr-16 (64px Right Margin)"]
-    Right["Right Panel: ol border border-gray-400 p-1 text-lg"]
-    Item["Each li: bg-gray-700 text-white mb-1 p-1 rounded-sm"]
+flowchart TD
+    Start["Updating a Square Inside Board.handleClick(i)"]
 
-    Outer --> Left
-    Outer --> Right
-    Right --> Item
+    subgraph Bad["TRAP: Direct In-Place Array Mutation"]
+        B1["squares[i] = 'X' mutates currentSquares directly"]
+        B2["Past snapshot in history[currentMove] is silently corrupted"]
+        B3["Same array reference can skip React re-renders & breaks Time Travel"]
+        B1 -.->|"overwrites past"| B2 -.->|"breaks UI"| B3
+    end
+
+    subgraph Good["FIX: Immutable Shallow Copy via .slice()"]
+        G1["const nextSquares = squares.slice() creates new array reference"]
+        G2["nextSquares[i] = 'X' edits only the fresh copy"]
+        G3["Old history pages stay intact & React reconciles cleanly"]
+        G1 --> G2 --> G3
+    end
+
+    Start --> Bad
+    Start --> Good
 ```
 
-**Why every line exists:**
+> [!WARNING]
+> **Never invoke parameterized event handlers directly in JSX.** Writing `onSquareClick={handleClick(0)}` calls `handleClick` *during render* (causing an infinite loop). Always pass a closure: `onSquareClick={() => handleClick(0)}`.
 
-- `move % 2 === 0` — **modulo operator**: Move `0, 2, 4, 6, 8` (even) are always `X`'s turn (`true`); Move `1, 3, 5, 7` (odd) are always `O`'s turn (`false`).
-- `history.map((squares, move) => ...)` — loops over every board snapshot; the second parameter `move` is its array index (`0, 1, 2, ...`).
-- `<li key={move} className="bg-gray-700 text-white mb-1 p-1 rounded-sm">` — gives React a unique `key` for **reconciliation** and styles each history entry as a dark gray card (`bg-gray-700`) with white text (`text-white`), `4px` bottom margin (`mb-1`), `4px` padding (`p-1`), and slightly rounded corners (`rounded-sm`).
-- `onClick={() => jumpTo(move)}` — wires each button to teleport `currentMove` and `xIsNext` back to that exact turn!
-- `<div className="flex justify-center p-4">` — **Flexbox row container** (`flex`) that centers the Board and Move History horizontally (`justify-center`) with `16px` outer padding (`p-4`).
-- `<div className="mr-16">` — adds `64px` (`16 × 4px`) of right margin so the Board and History panel have clean breathing room between them.
-- `<ol className="border border-gray-400 p-1 text-lg">` — wraps the move buttons in a gray-bordered panel (`border border-gray-400`) with `4px` inner padding (`p-1`) and larger readable text (`text-lg`).
+| Trap / Common Pitfall | Root Cause | Exact Fix |
+| --- | --- | --- |
+| **Missing `{ }` on component props** *(Common pitfall)* | React passes one `props` object; `Square(value, onSquareClick)` assigns the whole object to `value`. | Always destructure props: `function Square({ value, onSquareClick })`. |
+| **Flat initial `history` array** *(Common pitfall)* | `useState(Array(9).fill(null))` makes `history[0]` equal to `null` instead of a 9-slot board. | Wrap in outer array: `useState([Array(9).fill(null)])`. |
+| **Direct board mutation (`squares[i] = "X"`)** *(Common pitfall)* | Mutating state in place corrupts earlier snapshots stored in `history`. | Clone first with `const nextSquares = squares.slice()`. |
+| **Immediate handler execution during render** *(Common pitfall)* | Passing `handleClick(0)` or `jumpTo(move)` executes immediately instead of waiting for clicks. | Wrap parameterized callbacks in arrow closures: `() => handleClick(0)`. |
+| **False win on 3 empty squares** *(Common pitfall)* | Checking `squares[a] === squares[b] === squares[c]` returns `true` when all three are `null`. | Guard with truthiness first: `if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c])`. |
+| **Unused v4 package in v3 PostCSS app** *(Observed in codebase)* | [`package.json`](./tic-tac-toe/package.json) includes `@tailwindcss/vite`, while [`vite.config.js`](./tic-tac-toe/vite.config.js) uses PostCSS + Tailwind v3 (`^3.4.19`). | Keep Tailwind v3 configured via [`postcss.config.js`](./tic-tac-toe/postcss.config.js) & [`tailwind.config.js`](./tic-tac-toe/tailwind.config.js) (or remove unused `@tailwindcss/vite`). |
+
+## 6. Verification and Requirements Scorecard
+
+Audited directly against [`REQUIREMENTS.md`](./REQUIREMENTS.md) and [`src/App.jsx`](./tic-tac-toe/src/App.jsx):
+
+### Phase 1 — Core Tutorial Scope (`Must`)
+
+| Requirement | Status | Proof in `./tic-tac-toe/` |
+| --- | --- | --- |
+| **FR-01 / FR-02: 3×3 Grid & Initial Empty State** | ✅ Done | 9 `<Square />` buttons (`0..8`) in [`Board`](./tic-tac-toe/src/App.jsx#L50-L66); `[Array(9).fill(null)]`, `currentMove = 0`, `xIsNext = true` in [`Game`](./tic-tac-toe/src/App.jsx#L94-L96) |
+| **FR-03 / FR-04: Alternating `X` / `O` Turns** | ✅ Done | `handleClick` writes `"X"`/`"O"` by `xIsNext`; `handlePlay` flips `setXIsNext(!xIsNext)` and `jumpTo` syncs `move % 2 === 0` |
+| **FR-05 / FR-08: Guard Occupied Cells & Post-Win Lock** | ✅ Done | Early-return guard `if (squares[i] || calculateWinner(squares)) return` at [`src/App.jsx#L33-L35`](./tic-tac-toe/src/App.jsx#L33-L35) |
+| **FR-07: 8-Line Win Detection** | ✅ Done | Pure [`calculateWinner`](./tic-tac-toe/src/App.jsx#L73-L91) checks all 8 winning lines |
+| **FR-09: Game Status Banner** | 🟡 Partial | Displays `Winner: X/O` and `Next player: X/O` ([`src/App.jsx#L26-L30`](./tic-tac-toe/src/App.jsx#L26-L30)); draw text deferred to FR-10 |
+| **FR-12 / FR-13 / FR-14: Immutable Time-Travel History** | ✅ Done | `squares.slice()` snapshots rendered via `history.map()` with `key={move}` and clickable `jumpTo(move)` buttons |
+| **FR-15: Timeline Branching on Past Moves** | ✅ Done | `const nextHistory = [...history.slice(0, currentMove + 1), nextSquares]` at [`src/App.jsx#L102`](./tic-tac-toe/src/App.jsx#L102) |
+
+### Phase 2 — Official Tutorial Enhancements (`Should` — Planned Next Challenge)
+
+| Requirement | Status | Target Enhancement in [`REQUIREMENTS.md`](./REQUIREMENTS.md) |
+| --- | --- | --- |
+| **FR-06: Dynamic Nested-Loop Grid** | ⏳ Planned | Generate the 3×3 grid with two nested loops instead of 9 manual `<Square />` lines |
+| **FR-10 / FR-11: Draw Detection & Winning Line Highlight** | ⏳ Planned | Show draw message on full board with no winner and highlight the 3 winning squares |
+| **FR-16 / FR-17 / FR-18: Active Move Text, `(row, col)` & Sort Toggle** | ⏳ Planned | Render current move as plain text, append `(row, col)` coordinates, and add asc/desc sort toggle |
+| **NFR-02 / NFR-04: Derive `xIsNext` & Accessibility Polish** | ⏳ Planned | Replace `xIsNext` state with `const xIsNext = currentMove % 2 === 0` and add `aria-label` / `aria-live` |
 
 ---
 
-## 6. Quick Memory Blueprint ("Rebuild `App.jsx` From Memory in 4 Boxes")
-
-Whenever you want to write `src/App.jsx` from a blank screen without looking, just remember these **4 boxes**:
-
-```mermaid
-flowchart LR
-    B1["Box 1: Square({ value, onSquareClick }) - Stateless button"]
-    B2["Box 2: Board({ xIsNext, squares, onPlay }) - Status + handleClick(i) + 3x3 grid"]
-    B3["Box 3: calculateWinner(squares) - Pure loop over 8 lines"]
-    B4["Box 4: export default Game() - history, xIsNext, currentMove + handlePlay + jumpTo + moves"]
-
-    B4 --> B2 --> B1
-    B2 --> B3
-```
-
-**Self-Test Checklist Before You Hit Save:**
-
-- [ ] Did I wrap props in `{ }` (`function Square({ value, onSquareClick })`)?
-- [ ] Did I copy `squares` with `squares.slice()` before editing `nextSquares[i]`?
-- [ ] Did I wrap `Array(9).fill(null)` inside outer `[ ]` for `history`?
-- [ ] Did I wrap parameterized handlers in arrow functions (`() => handleClick(0)` and `() => jumpTo(move)`)?
-- [ ] Did I put `key={move}` on `<li>` and close `history.map(...)` with `});`?
-- [ ] Did I match exact capitalization (`onPlay`, `onSquareClick`, `xIsNext`)?
-
----
-
-## 7. How to Run This Project Locally
-
-From inside the project directory:
-
-```bash
-cd tic-tac-toe
-npm install
-npm run dev
-```
-
-Then open the local URL printed by Vite (usually `http://localhost:5173`).
-
-To create a production build or lint your code:
-
-```bash
-npm run build
-npm run lint
-```
-
----
-
-## 8. Next Challenge (Level Up!)
-
-Once you can rebuild `src/App.jsx` comfortably from memory, check out [`REQUIREMENTS.md`](./REQUIREMENTS.md) for the **Phase 2 Official React Tutorial Enhancements**:
-
-1. Show `"You are at move #..."` as plain text for the current move.
-2. Render the 3×3 grid using two nested loops instead of 9 manual `<Square />` lines.
-3. Add a button to sort the move history ascending or descending.
-4. Highlight the 3 winning squares and show a **Draw** message when all 9 squares are filled with no winner.
-5. Display each move's `(row, col)` coordinate in the history list.
+> [!NOTE]
+> **Build provenance:** **Learn with Sumit — Reactive Accelerator, Project 1** | Audited `2026-12-07` against [`./tic-tac-toe/`](./tic-tac-toe) and [`./REQUIREMENTS.md`](./REQUIREMENTS.md) | Checks: static codebase inspection + PowerShell 5.1 link, Mermaid, and lockfile version audit.
