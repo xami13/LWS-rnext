@@ -30,25 +30,25 @@ Open the local URL printed by Vite (default `http://localhost:5173`). Build with
 
 ## 1. How It Works
 
-All application data lives in [`TaskBoard.jsx`](./rnext/src/task/TaskBoard.jsx) using React `useState` (in-memory state; refreshing the browser resets tasks to the single default entry). Child components are mostly display-only: they receive tasks or callbacks as props (inputs passed from parent to child) and call those handlers when the user clicks **Add**, **Edit**, **Delete**, **Star**, or **Search**.
+All application data lives in [`TaskBoard.jsx`](./rnext/src/task/TaskBoard.jsx) using React `useState` (in-memory state; refreshing the browser resets tasks to the single default entry). Child components are mostly display-only: they receive tasks or callbacks as props (solid arrows = data down, dotted = callbacks up).
 
 ```mermaid
-flowchart TD
-    App["App.jsx (Page Shell)"] --> Header["Header.jsx (Navbar)"]
-    App --> Hero["HeroSection.jsx (Banner)"]
+flowchart LR
+    App["App.jsx"] --> Header["Header.jsx"]
+    App --> Hero["HeroSection.jsx"]
     App --> Board["TaskBoard.jsx (State Hub)"]
-    App --> Footer["Footer.jsx (Copyright)"]
+    App --> Footer["Footer.jsx"]
 
-    Board -->|"taskToUpdate, onSave, onCloseClick"| Modal["AddTaskModal.jsx (Create/Edit)"]
-    Board -->|"onSearch"| Search["SearchTask.jsx (Search Form)"]
-    Board -->|"onAddClick, onDeleteAllClick"| Actions["TaskActions.jsx (Toolbar)"]
-    Board -->|"tasks, onEdit, onDelete, onFav"| List["TaskList.jsx (Table)"]
-    Board -->|"when tasks.length == 0"| Empty["NoTasksFound.jsx"]
+    Board -->|"taskToUpdate"| Modal["AddTaskModal.jsx"]
+    Modal -.->|"onSave / close"| Board
 
-    Modal -.->|"onSave(task, isAdd)"| Board
-    Search -.->|"onSearch(searchTerm)"| Board
-    Actions -.->|"onAddClick / onDeleteAllClick"| Board
-    List -.->|"onEdit / onDelete / onFav"| Board
+    Search["SearchTask.jsx"] -.->|"onSearch"| Board
+    Actions["TaskActions.jsx"] -.->|"add / deleteAll"| Board
+
+    Board -->|"tasks"| List["TaskList.jsx"]
+    List -.->|"edit / del / fav"| Board
+
+    Board -->|"0 tasks"| Empty["NoTasksFound.jsx"]
 ```
 
 Creating or editing a task follows one shared modal round-trip:
