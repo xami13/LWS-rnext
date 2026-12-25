@@ -71,7 +71,7 @@ sequenceDiagram
 ## 2. Project Structure
 
 ```text
-#2_Tasker-StreamliningSuccessWithReactPoweredTaskManagement/
+2_Tasker-StreamliningSuccessWithReactPoweredTaskManagement/
 ├── README.md                  # This guide
 └── rnext/                     # Runnable Vite + React app (nested git repo)
     ├── index.html             # HTML shell (dark body bg-[#191D26])
@@ -145,4 +145,4 @@ Exact scripts from [`rnext/package.json`](./rnext/package.json):
 | `npm run preview` | `vite preview` | Serve the production `dist/` bundle locally. |
 
 > [!NOTE]
-> **Provenance:** `#2_Tasker-StreamliningSuccessWithReactPoweredTaskManagement` · Audited `2026-12-21` · App folder: `./rnext` (nested git repo, branch `2.10`) · Checks: static inspection + PowerShell README link/Mermaid/version audit (no `npm run build` or `npm run lint` executed in this audit).
+> **Provenance:** `2_Tasker-StreamliningSuccessWithReactPoweredTaskManagement` · Audited `2026-12-21` · App folder: `./rnext` (nested git repo, branch `2.10`) · Checks: static inspection + PowerShell README link/Mermaid/version audit (no `npm run build` or `npm run lint` executed in this audit).

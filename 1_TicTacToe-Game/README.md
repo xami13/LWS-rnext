@@ -44,7 +44,7 @@ flowchart TD
 ## 2. Project Structure
 
 ```text
-#1_TicTacToe-Game/
+1_TicTacToe-Game/
 ├── README.md                  # This guide
 └── tic-tac-toe/               # Runnable Vite + React app
     ├── index.html             # HTML shell with #root mount point
@@ -101,4 +101,4 @@ Exact scripts from [`tic-tac-toe/package.json`](./tic-tac-toe/package.json):
 | `npm run preview` | `vite preview` | Serve the production `dist/` bundle locally. |
 
 > [!NOTE]
-> **Provenance:** `#1_TicTacToe-Game` · Audited `2026-12-21` · App folder: `./tic-tac-toe` · Checks: static inspection + PowerShell README link/Mermaid/version audit (no `npm run build` or `npm run lint` executed in this audit).
+> **Provenance:** `1_TicTacToe-Game` · Audited `2026-12-21` · App folder: `./tic-tac-toe` · Checks: static inspection + PowerShell README link/Mermaid/version audit (no `npm run build` or `npm run lint` executed in this audit).
