@@ -9,6 +9,7 @@ import Rating from "./Rating";
 import MovieDetailsModal from "./MovieDetailsModal";
 import { MovieContext } from "../context";
 import { toast } from "react-toastify";
+import Tag from "../assets/tag.svg";
 
 export default function MovieCard({ movie }) {
     const [showModal, setShowModal] = useState(false);
@@ -70,7 +71,7 @@ export default function MovieCard({ movie }) {
                         className="mt-auto w-full bg-primary rounded-lg py-2 px-5 flex items-center justify-center gap-2 text-[#171923] font-semibold text-sm"
                         onClick={(e) => handleAddToCart(e, movie)}
                     >
-                        <img src="./assets/tag.svg" alt="" />
+                        <img src={Tag} alt="" />
                         <span>${movie.price} | Add to Cart</span>
                     </button>
                 </figcaption>

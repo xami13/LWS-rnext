@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import { getImgUrl } from "../utils/cine-utility";
+import Tag from "../assets/tag.svg";
 
 export default function MovieDetailsModal({movie, onClose, onCartAdd}) {
     return (
@@ -21,7 +22,7 @@ export default function MovieDetailsModal({movie, onClose, onCartAdd}) {
                         <div className="">
                             <h2 className="text-3xl lg:text-[50px] mb-2 font-bold">{movie.title}</h2>
                             <span
-                                className="block text-base text-[#9fa0a4] dark:text-[#575A6E] my-3">A{movie.genre}</span>
+                                className="block text-base text-[#9fa0a4] dark:text-[#575A6E] my-3">{movie.genre}</span>
                             <div></div>
                         </div>
                         <p className="text-sm lg:text-base mb-8 lg:mb-16">
@@ -33,7 +34,7 @@ export default function MovieDetailsModal({movie, onClose, onCartAdd}) {
                                 href="#"
                                 onClick={(e) => onCartAdd(e, movie)}
                             >
-                                <img src="./assets/tag.svg" alt="" />
+                                <img src={Tag} alt="" />
                                 <span>${movie.price} | Add to Cart</span>
                             </a>
                             <a

@@ -16,6 +16,18 @@ A client-side movie catalog and rental cart built with React 18, Vite 5, Tailwin
 - Toggle dark and light themes globally via `ThemeContext`, syncing Tailwind `class`-based dark mode and toast styling.
 - View the live item count badge in the header and manage selections in the `CartDetails` modal.
 
+### Feature Walkthrough
+
+![CineRental Dark Mode Catalog](./screenshots/01-catalog-dark.png)
+
+| Light Mode Toggle | Movie Details Modal |
+| --- | --- |
+| ![Light Mode Catalog](./screenshots/02-catalog-light.png) | ![Movie Details Modal](./screenshots/03-movie-details-modal.png) |
+| **Add to Cart & Live Badge** | **Duplicate-Add Guard** |
+| ![Add to Cart Success Toast and Badge](./screenshots/04-add-to-cart-toast.png) | ![Duplicate Movie Error Toast](./screenshots/05-duplicate-toast.png) |
+| **Populated Rental Cart** | **Remove Item & Empty State** |
+| ![Populated Cart Modal](./screenshots/06-cart-populated.png) | ![Empty Cart State and Removal Toast](./screenshots/07-cart-empty-removed.png) |
+
 ## Quick Start
 
 Requires Node.js and npm. Run from this folder:
@@ -56,6 +68,7 @@ flowchart TD
 3_CineRental-YourOneStopReactAppForMovieMagicAndRentals/
 ├── README.md                          # This guide
 ├── requirement_analysis/              # Design diagrams (PNG)
+├── screenshots/                       # Feature walkthrough screenshots (PNG)
 └── rnext/                             # Runnable Vite + React app
     ├── index.html                     # HTML shell with #root mount point
     ├── package.json                   # Dependencies and npm scripts
@@ -131,9 +144,6 @@ sequenceDiagram
 
 | Area | Tag | Observation | Impact / Fix |
 | --- | --- | --- | --- |
-| [`MovieCard.jsx`](./rnext/src/cine/MovieCard.jsx#L69), [`MovieDetailsModal.jsx`](./rnext/src/cine/MovieDetailsModal.jsx#L36) | **Code issue** | `<img src="./assets/tag.svg" alt="" />` points to a runtime path, but the file lives at `src/assets/tag.svg` (not `public/assets/`). | Broken tag icon in dev/build. Fix: `import Tag from "../assets/tag.svg"` and pass `src={Tag}`. |
-| [`Header.jsx`](./rnext/src/Header.jsx#L47-L62) | **Code issue** | Cart count badge uses `absolute top-[-12px] left-[28px]`, but its parent `<a>` lacks `relative`. | Badge anchors to the nearest positioned ancestor instead of the cart icon. Fix: add `relative` to the `<a>`. |
-| [`MovieDetailsModal.jsx`](./rnext/src/cine/MovieDetailsModal.jsx#L23) | **Code issue** | Stray `"A"` prefix in `A{movie.genre}` renders `"AComedy/Drama"`, etc. | Visible typo in modal header. Fix: remove the leading `A`. |
 | [`Header.jsx`](./rnext/src/Header.jsx#L40-L44), [`MovieDetailsModal.jsx`](./rnext/src/cine/MovieDetailsModal.jsx#L32-L44), [`CartDetails.jsx`](./rnext/src/cine/CartDetails.jsx#L82-L87) | **Code issue** | `<a href="#">` controls omit `e.preventDefault()`. | Appends `#` to the URL and may jump scroll position. Fix: use `<button type="button">` or call `e.preventDefault()`. |
 | [`CartReducer.js`](./rnext/src/reducers/CartReducer.js#L14), [`Header.jsx`](./rnext/src/Header.jsx#L15), [`MovieCard.jsx`](./rnext/src/cine/MovieCard.jsx#L20) | **Code issue** | `REMOVE_FROM_CART` uses loose inequality (`!=`), and two `console.log(state.cartData)` calls remain. | Minor lint/cleanliness risk. Fix: switch to `!==` and remove debug logs. |
 | [`movies.js`](./rnext/src/data/movies.js#L40-L46) | **Code issue** | *Iron Man* has the *Trolls Band Together* synopsis, and `crypto.randomUUID()` runs on every module load. | Wrong plot text; IDs regenerate on reload. Fix: replace synopsis and use static IDs before adding persistence. |
@@ -152,4 +162,4 @@ Exact scripts from [`rnext/package.json`](./rnext/package.json):
 | `npm run preview` | `vite preview` | Serve the production `dist/` bundle locally. |
 
 > [!NOTE]
-> **Provenance:** `3_CineRental-YourOneStopReactAppForMovieMagicAndRentals` · Audited `2026-12-26` · App folder: `./rnext` · Checks: static inspection + PowerShell README link/Mermaid/version audit (no `npm run build` or `npm run lint` executed in this audit).
+> **Provenance:** `3_CineRental-YourOneStopReactAppForMovieMagicAndRentals` · Audited `2026-12-28` · App folder: `./rnext` · Checks: `npm run build` (passed), live Vite dev server screenshot capture (`1280×800`, 7 PNGs), `media-qa` visual check (PASS), and PowerShell README link/Mermaid/version audit (no `npm run lint` executed).
